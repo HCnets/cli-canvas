@@ -40,6 +40,7 @@ class Canvas:
         self.start_y = None
         self.show_grid = True
         self.text_buffer = ""  # For text tool
+        self.show_help = True  # Show help on startup
 
     def save_state(self):
         """Save current state for undo"""
@@ -207,6 +208,65 @@ class Canvas:
         return True
 
 
+def draw_help_overlay(stdscr, canvas):
+    """Draw help screen overlay"""
+    h, w = stdscr.getmaxyx()
+    # Help box dimensions
+    box_w = 56
+    box_h = 22
+    box_x = (w - box_w) // 2
+    box_y = (h - box_h) // 2
+
+    # Draw box background
+    for y in range(box_h):
+        try:
+            stdscr.addstr(box_y + y, box_x, ' ' * box_w, curses.A_REVERSE)
+        except curses.error:
+            pass
+
+    # Draw border
+    try:
+        stdscr.addstr(box_y, box_x, '┌' + '─' * (box_w - 2) + '┐', curses.A_REVERSE)
+        for y in range(1, box_h - 1):
+            stdscr.addstr(box_y + y, box_x, '│', curses.A_REVERSE)
+            stdscr.addstr(box_y + y, box_x + box_w - 1, '│', curses.A_REVERSE)
+        stdscr.addstr(box_y + box_h - 1, box_x, '└' + '─' * (box_w - 2) + '┘', curses.A_REVERSE)
+    except curses.error:
+        pass
+
+    # Draw content
+    lines = [
+        ("  CLI Canvas - ASCII Art Editor  ", curses.A_BOLD | curses.A_REVERSE),
+        ("", 0),
+        ("  操作指南 / How to Use:", curses.A_BOLD),
+        ("", 0),
+        ("  方向键 / ←↑↓→    移动光标", 0),
+        ("  鼠标点击          移动光标", 0),
+        ("  空格键            绘制 / 确认", 0),
+        ("", 0),
+        ("  d  绘制    l  线条    r  矩形", 0),
+        ("  f  填充    t  文字    e  擦除", 0),
+        ("", 0),
+        ("  1-8  切换颜色", 0),
+        ("  Tab  切换字符", 0),
+        ("  g    显示/隐藏网格", 0),
+        ("", 0),
+        ("  Ctrl+S  保存   Ctrl+E  导出HTML", 0),
+        ("  Ctrl+Z  撤销   Ctrl+Y  重做", 0),
+        ("", 0),
+        ("  按任意键开始画画...", curses.A_DIM),
+    ]
+
+    for i, (line, attr) in enumerate(lines):
+        if box_y + 1 + i < box_y + box_h - 1:
+            try:
+                stdscr.addstr(box_y + 1 + i, box_x + 2, line[:box_w-4], attr | curses.A_REVERSE)
+            except curses.error:
+                pass
+
+    stdscr.refresh()
+
+
 def draw_ui(stdscr, canvas, status_msg=""):
     """Render the canvas and UI"""
     stdscr.clear()
@@ -334,6 +394,13 @@ def main(stdscr):
         fname = sys.argv[-1]
         if fname.endswith('.txt') and canvas.import_text(fname):
             status_msg = f"Loaded: {fname}"
+
+    # Show help on startup
+    draw_ui(stdscr, canvas, status_msg)
+    draw_help_overlay(stdscr, canvas)
+    stdscr.getch()  # Wait for any key
+    canvas.show_help = False
+    status_msg = ""
 
     while True:
         draw_ui(stdscr, canvas, status_msg)
@@ -493,8 +560,10 @@ def main(stdscr):
             break
 
         # Help
-        elif key == ord('?'):
-            status_msg = "d:Draw l:Line r:Rect f:Fill t:Text e:Erase g:Grid 1-8:Color Tab:Char ^S:Save ^E:HTML ^Z:Undo q:Quit"
+        elif key == ord('h') or key == ord('?'):
+            draw_help_overlay(stdscr, canvas)
+            stdscr.getch()
+            status_msg = ""
 
 
 if __name__ == '__main__':
