@@ -325,6 +325,8 @@ def main(stdscr):
             pass
 
     canvas = Canvas(width, height)
+    offset_x = 2
+    offset_y = 2
     status_msg = "Welcome to CLI Canvas! Press 'h' for help."
 
     # Load file if provided
