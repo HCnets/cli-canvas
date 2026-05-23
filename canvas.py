@@ -211,11 +211,11 @@ class Canvas:
 def draw_help_overlay(stdscr, canvas):
     """Draw help screen overlay"""
     h, w = stdscr.getmaxyx()
-    # Help box dimensions
-    box_w = 56
-    box_h = 22
-    box_x = (w - box_w) // 2
-    box_y = (h - box_h) // 2
+    # Help box dimensions - wider for Chinese chars
+    box_w = 62
+    box_h = 20
+    box_x = max(0, (w - box_w) // 2)
+    box_y = max(0, (h - box_h) // 2)
 
     # Draw box background
     for y in range(box_h):
@@ -224,43 +224,32 @@ def draw_help_overlay(stdscr, canvas):
         except curses.error:
             pass
 
-    # Draw border
-    try:
-        stdscr.addstr(box_y, box_x, '┌' + '─' * (box_w - 2) + '┐', curses.A_REVERSE)
-        for y in range(1, box_h - 1):
-            stdscr.addstr(box_y + y, box_x, '│', curses.A_REVERSE)
-            stdscr.addstr(box_y + y, box_x + box_w - 1, '│', curses.A_REVERSE)
-        stdscr.addstr(box_y + box_h - 1, box_x, '└' + '─' * (box_w - 2) + '┘', curses.A_REVERSE)
-    except curses.error:
-        pass
-
     # Draw content
     lines = [
-        ("  CLI Canvas - ASCII Art Editor  ", curses.A_BOLD | curses.A_REVERSE),
+        ("CLI Canvas", curses.A_BOLD | curses.A_REVERSE),
         ("", 0),
-        ("  操作指南 / How to Use:", curses.A_BOLD),
+        ("Arrow keys / Mouse  Move cursor", 0),
+        ("Space              Draw / Confirm", 0),
         ("", 0),
-        ("  方向键 / ←↑↓→    移动光标", 0),
-        ("  鼠标点击          移动光标", 0),
-        ("  空格键            绘制 / 确认", 0),
+        ("d  Draw     l  Line     r  Rect", 0),
+        ("f  Fill     t  Text     e  Erase", 0),
         ("", 0),
-        ("  d  绘制    l  线条    r  矩形", 0),
-        ("  f  填充    t  文字    e  擦除", 0),
+        ("1-8  Select color", 0),
+        ("Tab  Switch character", 0),
+        ("g    Toggle grid", 0),
         ("", 0),
-        ("  1-8  切换颜色", 0),
-        ("  Tab  切换字符", 0),
-        ("  g    显示/隐藏网格", 0),
+        ("Ctrl+S  Save    Ctrl+E  Export HTML", 0),
+        ("Ctrl+Z  Undo    Ctrl+Y  Redo", 0),
+        ("h      Show this help", 0),
+        ("q      Quit", 0),
         ("", 0),
-        ("  Ctrl+S  保存   Ctrl+E  导出HTML", 0),
-        ("  Ctrl+Z  撤销   Ctrl+Y  重做", 0),
-        ("", 0),
-        ("  按任意键开始画画...", curses.A_DIM),
+        ("Press any key to start...", curses.A_DIM),
     ]
 
     for i, (line, attr) in enumerate(lines):
         if box_y + 1 + i < box_y + box_h - 1:
             try:
-                stdscr.addstr(box_y + 1 + i, box_x + 2, line[:box_w-4], attr | curses.A_REVERSE)
+                stdscr.addstr(box_y + 1 + i, box_x + 2, line, attr | curses.A_REVERSE)
             except curses.error:
                 pass
 
